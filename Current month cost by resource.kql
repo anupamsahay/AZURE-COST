@@ -1,0 +1,24 @@
+CostManagementResources
+| where type == 'microsoft.costmanagement/query'
+| project cost = properties.rows
+| mv-expand cost
+| extend 
+    costAmount = todouble(cost[0]),
+    costCurrency = tostring(cost[1]),
+    resourceId = tostring(cost[2]),
+    resourceName = tostring(cost[3]),
+    resourceType = tostring(cost[4]),
+    resourceLocation = tostring(cost[5]),
+    resourceGroupName = tostring(cost[6]),
+    subscriptionId = tostring(cost[7]),
+    subscriptionName = tostring(cost[8]),
+    meterCategory = tostring(cost[9]),
+    meterSubCategory = tostring(cost[10]),
+    meter = tostring(cost[11])
+| summarize TotalCost = sum(costAmount) by 
+    resourceName, 
+    resourceType, 
+    resourceGroupName, 
+    subscriptionName,
+    costCurrency
+| order by TotalCost desc
